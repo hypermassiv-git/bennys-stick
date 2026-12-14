@@ -7,7 +7,7 @@ Neverland (an Aave V3.0 fork on Monad) has no Long or Short button. You build on
 - **Long X:** supply X, borrow a stablecoin, swap it for more X on any Monad DEX, supply that too.
 - **Short X:** supply a stablecoin, borrow X, sell it for the stablecoin on any Monad DEX, supply that too. Buy X back later to repay.
 
-Pick an asset and a direction; the page fills in the position, a flow diagram, a payoff chart, step-by-step instructions, an interest calculator using live borrow rates (with a variable-rate disclaimer) and the risks. Read-only: it never asks you to connect a wallet, sign a message or send a transaction.
+Pick an asset and a direction; the page fills in the position, the idea in plain words, an interactive bar diagram showing where the profit or loss comes from, step-by-step instructions, an interest calculator using live borrow rates (with a variable-rate disclaimer) and the risks. Read-only: it never asks you to connect a wallet, sign a message or send a transaction.
 
 ## The math (`lib/strategy.ts`)
 

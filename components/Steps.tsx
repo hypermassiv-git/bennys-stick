@@ -2,7 +2,7 @@ import { BennySays } from "@/components/Benny";
 import type { ReactNode } from "react";
 import { Badge, type BadgeTone } from "@/components/Badge";
 import { NEVERLAND_APP } from "@/config/links";
-import { displayName, type Plan } from "@/lib/strategy";
+import { displayName, otherCollateral, type Plan, sameFamilyExample } from "@/lib/strategy";
 
 type Where = "wallet" | "neverland" | "dex";
 
@@ -15,6 +15,8 @@ const WHERE: Record<Where, { text: string; tone: BadgeTone }> = {
 interface Step {
   where: Where;
   title: string;
+  /** Shown under the step, for a side note that needs more room. */
+  extra?: ReactNode;
   body: ReactNode;
   optional?: boolean;
 }
@@ -24,6 +26,26 @@ const Link = ({ children }: { children: ReactNode }) => (
     {children} ↗
   </a>
 );
+
+/** Stables are the simple choice for a short, not the only one. */
+function CollateralNote({ plan }: { plan: Plan }) {
+  const x = displayName(plan.asset.symbol);
+  const [a, b] = otherCollateral(plan.asset.symbol);
+  const twin = sameFamilyExample(plan.asset.symbol);
+  return (
+    <div className="mt-3 rounded-panel bg-violet/10 p-4 text-[14px] leading-relaxed text-ink-secondary ring-1 ring-violet/25">
+      <strong className="text-lavender">Stables aren&apos;t the only option.</strong> Any token Neverland accepts as collateral, such as {a}{" "}
+      or {b}, can back the loan. But then you&apos;re also betting on that token: you&apos;re short {x} and still holding {a}, so the trade
+      becomes &quot;{x} does worse than {a}&quot;. Stables keep it a pure bet that {x} falls.
+      {twin && (
+        <>
+          {" "}
+          Avoid collateral that moves with {x}, such as {twin}: the two mostly cancel out and you&apos;re left paying interest.
+        </>
+      )}
+    </div>
+  );
+}
 
 function openSteps(plan: Plan): Step[] {
   const x = displayName(plan.asset.symbol);
@@ -60,7 +82,12 @@ function openSteps(plan: Plan): Step[] {
     ];
   }
   return [
-    { where: "wallet", title: `Get some ${s}`, body: <>The short is backed by dollars. USDC, USDT0, AUSD or any other stablecoin Neverland accepts works the same way: use whichever you already hold.</> },
+    {
+      where: "wallet",
+      title: `Get some ${s}`,
+      body: <>The short is backed by dollars. USDC, USDT0, AUSD or any other stablecoin Neverland accepts works the same way: use whichever you already hold.</>,
+      extra: <CollateralNote plan={plan} />,
+    },
     {
       where: "neverland",
       title: `Supply your ${s}`,
@@ -114,6 +141,7 @@ function StepList({ steps, start = 1 }: { steps: Step[]; start?: number }) {
               {st.optional && <Badge>Recommended</Badge>}
             </div>
             <p className="mt-1.5 text-[14px] leading-relaxed text-ink-secondary">{st.body}</p>
+            {st.extra}
           </div>
         </li>
       ))}
